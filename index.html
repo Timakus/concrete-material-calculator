@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>Concrete Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #f0f0f0;
+        }
+
+        .calculator {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            margin: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .calculator h1 {
+            text-align: center;
+            margin: 0 0 1.5rem 0;
+            font-size: 1.8rem;
+            color: #2c3e50;
+            line-height: 1.2;
+        }
+
+        .input-group {
+            margin: 0.75rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            color: #34495e;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 90%;
+            max-width: 300px;
+            padding: 0.5rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Poppins', Arial, sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        select {
+            width: 90%;
+            max-width: 300px;
+            padding: 0.5rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Poppins', Arial, sans-serif;
+            transition: all 0.2s ease;
+            -webkit-appearance: none; /* Removes the default styling */
+            -moz-appearance: none;
+            appearance: none;
+            background: white url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"%3E%3Cpath fill="black" d="M5.5 7h9l-4.5 4z"/%3E%3C/svg%3E') no-repeat right 1rem center;
+            background-size: 1rem;
+            padding-right: 2.5rem; /* Add extra space to prevent text overlap */
+}
+
+select:focus {
+    border-color: #28a745;
+    outline: none;
+}
+
+
+        input:focus, select:focus {
+            border-color: #28a745;
+            outline: none;
+        }
+
+        button {
+            width: 90%;
+            max-width: 300px;
+            padding: 1rem;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0.5rem auto;
+            display: block;
+            font-family: 'Poppins', Arial, sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        #calculateBtn {
+            background: #28a745;
+            margin-top: 1.5rem;
+        }
+
+        #calculateBtn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        .clear-button {
+            background: #fe002f;
+            margin-top: 1rem;
+        }
+
+        .clear-button:hover {
+            background: #cb0026;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        #result {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            width: 90%;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            border: 2px solid #ecf0f1;
+        }
+
+        /* Vertical Info Button */
+        #infoBtn {
+            position: fixed;
+            top: 25%;
+            left: 17px;
+            transform: translateY(900%) rotate(-90deg);
+            background: #FE8F00;
+            color: white;
+            padding: 5px 5px;
+            border: none;
+            border-radius: 0 0 25px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 2px 2px 15px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            z-index: 1001;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transform-origin: left center;
+        }
+
+        #infoBtn:hover {
+            background: #fe5000;
+            left: 17px;
+            box-shadow: 3px 3px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Modern Modal */
+        .info-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 85%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+
+        }
+
+        .modal-content h2 {
+            color: #2c3e50;
+            margin: 0 0 1rem;
+            font-size: 1.8rem;
+            line-height: 1.2;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .info-text {
+            line-height: 1.2;
+            color: #34495e;
+            flex-grow: 1;
+        }
+
+        .info-text h3 {
+            color: #28a745;
+            margin: 1.5rem 0 0.8rem;
+            font-size: 1.3rem;
+        }
+
+        .info-text ul {
+            padding-left: 1.2rem;
+            line-height: 1.2;
+            margin: 0.8rem 0;
+        }
+
+        .info-text li {
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .back-btn {
+            background: #FE8F00;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            margin-top: 30px;
+            width: 100%;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .back-btn:hover {
+            background: #fe5000;
+            transform: translateY(-1px);
+        }
+
+                    /* Target the entire scrollbar */
+            ::-webkit-scrollbar {
+            width: 4px; /* Vertical scrollbar width */
+            height: 4px; /* Horizontal scrollbar height */
+            }
+
+            /* Track (background) */
+            ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+            }
+
+            /* Thumb (draggable handle) */
+            ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+            }
+
+            /* Thumb on hover */
+            ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+            }
+
+        @media (max-width: 600px) {
+            .calculator {
+                padding: 1.2rem;
+                width: 95%;
+            }
+            
+            #infoBtn {
+                padding: 5px 5px;
+                font-size: 0.9rem;
+                left: 17px;
+            }
+            
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="infoBtn" class="info-btn">How It’s Calculated</button>
+
+    <div class="calculator" id="calculator">
+        <h1>Concrete Materials Calculator</h1>
+        <div class="input-group">
+            <label>Area (sq m):</label>
+            <input type="number" id="area" step="0.1" required>
+        </div>
+        <div class="input-group">
+            <label>Thickness (cm):</label>
+            <input type="number" id="thickness" step="0.1" required>
+        </div>
+        <div class="input-group">
+            <label>Cement Bag Size:</label>
+            <select id="cementBagSize">
+                <option value="20">20 kg</option>
+                <option value="25">25 kg</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Sand Packaging:</label>
+            <select id="sandBagSize">
+                <option value="20">20 kg bags</option>
+                <option value="800">800 kg bulk bag</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Gravel Packaging:</label>
+            <select id="gravelBagSize">
+                <option value="20">20 kg bags</option>
+                <option value="800">800 kg bulk bag</option>
+            </select>
+        </div>
+        <button id="calculateBtn" onclick="calculateMaterials()">Calculate</button>
+        <div id="result"></div>
+    </div>
+
+    <div class="info-modal" id="infoModal">
+        <div class="modal-content">
+            <h2>Scientific Data & Assumptions</h2>
+            <div class="info-text">
+                <h3>Volume Calculation</h3>
+                <p><strong>Formula:</strong><br>Volume (m³) = Area (m²) × Thickness (m)</p>
+                
+                <h3>Standard Mix Ratio</h3>
+                <p>1 part cement : 2 parts sand : 3 parts gravel (by volume)</p>
+                
+                <h3>Material Densities</h3>
+                <ul>
+                    <li>Cement: 1440 kg/m³</li>
+                    <li>Sand: 1600 kg/m³ (dry)</li>
+                    <li>Gravel: 1500 kg/m³ (10–20mm aggregate)</li>
+                </ul>
+
+                <h3>Water Requirement</h3>
+                <p>Water-Cement Ratio: 0.5<br>(e.g., 50 kg cement → 25 liters water)</p>
+
+                <h3>Key Assumptions</h3>
+                <ul>
+                    <li>Standard 1:2:3 mix ratio for general-purpose concrete</li>
+                    <li>10–15% material waste factor recommended</li>
+                    <li>Densities may vary with moisture content</li>
+                    <li>Packaging weights approximate</li>
+                </ul>
+            </div>
+            <button class="back-btn" onclick="toggleModal()">Back to Calculator</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleModal() {
+            const calculator = document.getElementById('calculator');
+            const infoModal = document.getElementById('infoModal');
+            const infoBtn = document.getElementById('infoBtn');
+            
+            if (infoModal.style.display === 'none' || !infoModal.style.display) {
+                calculator.style.display = 'none';
+                infoModal.style.display = 'block';
+                infoBtn.style.display = 'none';
+            } else {
+                calculator.style.display = 'block';
+                infoModal.style.display = 'none';
+                infoBtn.style.display = 'block';
+            }
+        }
+
+        function clearResults() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'none';
+            
+            // Reset input fields
+            document.getElementById('area').value = '';
+            document.getElementById('thickness').value = '';
+            
+            // Reset select fields to default
+            document.getElementById('cementBagSize').selectedIndex = 0;
+            document.getElementById('sandBagSize').selectedIndex = 0;
+            document.getElementById('gravelBagSize').selectedIndex = 0;
+        }
+
+        function calculateMaterials() {
+            const resultDiv = document.getElementById('result');
+            const area = parseFloat(document.getElementById('area').value);
+            const thickness = parseFloat(document.getElementById('thickness').value);
+            const cementBagSize = parseFloat(document.getElementById('cementBagSize').value);
+            const sandBagSize = parseFloat(document.getElementById('sandBagSize').value);
+            const gravelBagSize = parseFloat(document.getElementById('gravelBagSize').value);
+
+            if (isNaN(area) || isNaN(thickness) || area <= 0 || thickness <= 0) {
+                alert("Please enter valid positive numbers!");
+                resultDiv.style.display = 'none';
+                return;
+            }
+
+            const volume = area * (thickness / 100);
+            const cementVolume = volume * (1 / 6);
+            const sandVolume = volume * (2 / 6);
+            const gravelVolume = volume * (3 / 6);
+
+            const cementVolumePerBag = cementBagSize === 20 ? 0.01388 : 0.01735;
+            const cementBags = Math.ceil(cementVolume / cementVolumePerBag);
+            const totalCementKg = cementBags * cementBagSize;
+
+            const sandKg = sandVolume * 1600;
+            const sandBags = Math.ceil(sandKg / sandBagSize);
+
+            const gravelKg = gravelVolume * 1500;
+            const gravelBags = Math.ceil(gravelKg / gravelBagSize);
+
+            const waterLitres = Math.round(cementBags * cementBagSize * 0.5);
+
+            resultDiv.innerHTML = `
+                <h3 style="color: #28a745; margin-top: 0;">Materials Required:</h3>
+                <p><strong>Cement:</strong> 
+                    ${cementBags} bags (${cementBagSize} kg each)<br>
+                    <strong>Total:</strong>  ${totalCementKg} kg
+                </p>
+                <p><strong>Sand:</strong> 
+                    ${sandBags} ${sandBagSize === 800 ? "bulk bags" : "bags"} (${sandBagSize} kg each)<br>
+                    <strong>Total:</strong>  ${Math.round(sandKg)} kg
+                </p>
+                <p><strong>Gravel:</strong> 
+                    ${gravelBags} ${gravelBagSize === 800 ? "bulk bags" : "bags"} (${gravelBagSize} kg each)<br>
+                    <strong>Total:</strong>  ${Math.round(gravelKg)} kg
+                </p>
+                <p><strong>Water:</strong> ~${waterLitres} liters</p>
+                <button onclick="clearResults()" class="clear-button">CLEAR</button>
+            `;
+
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('infoModal').style.display = 'none';
+        document.getElementById('infoBtn').addEventListener('click', toggleModal);
+    </script>
+</body>
+</html>
